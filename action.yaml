@@ -33,24 +33,13 @@ runs:
       with:
         python-version: "3.14.x"
 
-    - name: Setup UV # https://github.com/marketplace/actions/astral-sh-setup-uv
-      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      with:
-        enable-cache: "true"
-        version: "0.14.x"
-
     - name: Install App
       shell: bash
-      run: |
-        uv venv
-        uv pip install -U update-pre-commit
+      run: python -m pip install -U update-pre-commit
 
     - name: Show Versions
       shell: bash
-      run: |
-        echo "Python Version : $(python --version)"
-        echo "UV Version     : $(uv --version)"
-        echo "App Version    : $(uv run update-pre-commit --version)"
+      run: update-pre-commit --version
 
     - name: Run update-pre-commit
       shell: bash
@@ -59,4 +48,4 @@ runs:
         INPUT_FILE: "${{ inputs.file }}"
         INPUT_OPEN_PR: "${{ inputs.open-pr }}"
       run: |
-        uv run update-pre-commit --dry-run "${INPUT_DRY_RUN}" --file "${INPUT_FILE}" --open-pr "${INPUT_OPEN_PR}"
+        update-pre-commit --dry-run "${INPUT_DRY_RUN}" --file "${INPUT_FILE}" --open-pr "${INPUT_OPEN_PR}"
