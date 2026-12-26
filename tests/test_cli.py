@@ -71,7 +71,7 @@ class TestGetAuth(unittest.TestCase):
         """Assert PermissionError is raised when GitHub token has invalid credentials (BadCredentialsException)"""
         from github import BadCredentialsException
 
-        mock_github.return_value.get_rate_limit.side_effect = BadCredentialsException(401, "Bad credentials")
+        mock_github.return_value.current_rate_limits.update.side_effect = BadCredentialsException(401, "Bad credentials")
         with self.assertRaises(PermissionError):
             get_auth()
 
@@ -88,7 +88,7 @@ class TestGetAuth(unittest.TestCase):
     @patch.dict(os.environ, {"GH_TOKEN": "no_permission"}, clear=True)  # checkov:skip=CKV_SECRET_6
     def test_get_auth_with_non_bad_credentials_exception(self, mock_github):
         """Assert other exceptions propagate when GitHub token fails with non-BadCredentialsException error"""
-        mock_github.return_value.get_rate_limit.side_effect = Exception("Network error")
+        mock_github.return_value.current_rate_limits.update.side_effect = Exception("Network error")
         with self.assertRaises(Exception):
             get_auth()
 
