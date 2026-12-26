@@ -1,24 +1,3 @@
-"""CLI tool to update pre-commit configuration and optionally create a pull request
-
-This module provides functionality to:
-- Read and parse .pre-commit-config.yaml files
-- Check GitHub repositories for available updates to commit revisions
-- Update local pre-commit configuration with the latest versions
-- Optionally create a git branch, commit, push, and open a pull request
-
-Usage:
-    update-pre-commit [--file FILE] [--open-pr] [--dry-run]
-
-Options:
-    --file     Path to pre-commit config file (default: .pre-commit-config.yaml)
-    --open-pr  Create a pull request after updating (default: false)
-    --dry-run  Show what would be updated without making changes (default: true)
-
-Environment:
-    GH_TOKEN   GitHub personal access token with read/write access for repositories
-               and pull requests. Required when using --open-pr.
-"""
-
 import json
 import os
 import sys
@@ -60,7 +39,7 @@ def get_auth() -> Github:
     try:
         gh_token = os.environ["GH_TOKEN"]
         gh = Github(auth=Auth.Token(gh_token), per_page=100)
-        gh.get_rate_limit()
+        gh.current_rate_limits.update()
         return gh
 
     except KeyError:
@@ -346,12 +325,8 @@ def create_pr(
 def main(file, dry_run, open_pr):
     """Update pre-commit configuration and optionally create a pull request.
 
-    This command reads the pre-commit configuration file, checks all configured
-    repositories for available updates to their commit revisions, and updates
-    the file with the latest versions.
-
-    When --open-pr is used, creates a new branch, commits the changes, pushes
-    to remote, and opens a pull request on GitHub.
+    GitHub token with read/write access for repositories and pull requests is
+    required when using --open-pr, which opens a pull request on GitHub
     """
     print(f"🚀 Starting update-pre-commit (ver.: {__version__}, file: {file}, dry-run: {dry_run}, open-pr: {open_pr})...\n")
     try:
